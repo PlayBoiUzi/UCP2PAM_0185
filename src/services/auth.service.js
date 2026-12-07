@@ -49,7 +49,10 @@ class AuthService {
   }
 
   static async login(email, password) {
-    const user = await db.Account.findOne({ where: { email } });
+    if (!email || !password) {
+      throw new Error('Email dan password wajib diisi');
+    }
+    const user = await db.Account.findOne({ where: { email: email.trim() } });
     if (!user) throw new Error('User tidak ditemukan');
 
     const isMatch = await bcrypt.compare(password, user.password);
@@ -62,7 +65,7 @@ class AuthService {
       { expiresIn: '1d' }
     );
 
-    return { token, user: { id: user.id, username: user.username } };
+    return { token, user: { id: user.id, username: user.username, email: user.email } };
   }
 }
 

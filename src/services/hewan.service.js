@@ -1,10 +1,15 @@
 const { db } = require('../models');
+const { Op } = require('sequelize');
 
 class HewanService {
   static async create(payload) {
     const t = await db.sequelize.transaction();
     try {
-      const hewan = await db.Hewan.create(payload, { transaction: t });
+      const cleanPayload = {
+        ...payload,
+        tanggal_lahir: payload.tanggal_lahir || null
+      };
+      const hewan = await db.Hewan.create(cleanPayload, { transaction: t });
       
       await t.commit();
       return hewan;
@@ -14,8 +19,21 @@ class HewanService {
     }
   }
 
-  static async getAll() {
+  static async getAll(query = {}) {
+    const where = {};
+    if (query.search && query.search.trim() !== '') {
+      const keyword = `%${query.search.trim()}%`;
+      where[Op.or] = [
+        { nama: { [Op.like]: keyword } },
+        { jenis: { [Op.like]: keyword } }
+      ];
+    }
+    if (query.status && ['tersedia', 'terjual'].includes(query.status)) {
+      where.status = query.status;
+    }
+
     return await db.Hewan.findAll({
+      where,
       order: [['createdAt', 'DESC']]
     });
   }
