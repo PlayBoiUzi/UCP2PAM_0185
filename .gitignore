@@ -10,8 +10,8 @@
 .DS_Store
 /build
 /app/build
-/ternak-be/
 /captures
 .externalNativeBuild
 .cxx
 local.properties
+/ternak-be/
