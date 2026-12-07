@@ -25,7 +25,7 @@ const connectDB = async () => {
     await sequelize.sync();
     console.log('Database Syncronized!');
   } catch (error) {
-    console.error('Connection Error:', error.message);
+    console.error('Connection Error:', error.message || error.code || 'Pastikan MySQL (XAMPP/Laragon) sudah dijalankan di port 3306');
   }
 };
 

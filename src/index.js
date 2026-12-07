@@ -1,7 +1,8 @@
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 const express = require('express');
 const { connectDB, db } = require('./models');
 const routes = require('./routes/v1');
-require('dotenv').config();
 
 const app = express();
 app.use(express.json());
@@ -20,14 +21,14 @@ app.get('/health', async (req, res) => {
       status: 'DOWN',
       message: 'Database connection failed',
       timestamp: new Date().toISOString(),
-      error: error.message
+      error: error.message || error.code || 'MySQL service unreachable'
     });
   }
 });
 app.use('/api/v1', routes);
 connectDB();
 
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
