@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 data class HewanFormUiState(
     val isEditMode: Boolean = false,
@@ -83,7 +86,8 @@ class HewanFormViewModel(
     }
 
     fun onJenisChange(value: String) {
-        _uiState.update { it.copy(jenis = value, errorMessage = null) }
+        val lettersAndSpacesOnly = value.filter { it.isLetter() || it == ' ' }
+        _uiState.update { it.copy(jenis = lettersAndSpacesOnly, errorMessage = null) }
     }
 
     fun onTanggalLahirChange(value: String) {
@@ -115,13 +119,22 @@ class HewanFormViewModel(
                 _uiState.update { it.copy(errorMessage = "Jenis hewan wajib diisi.") }
                 return
             }
+            !Regex("^[a-zA-Z\\s]+$").matches(cleanJenis) -> {
+                _uiState.update {
+                    it.copy(errorMessage = "Jenis hewan hanya boleh berisi huruf dan spasi (tanpa angka atau simbol).")
+                }
+                return
+            }
             harga == null || harga <= 0L -> {
                 _uiState.update { it.copy(errorMessage = "Harga harus berupa angka lebih dari Rp 0.") }
                 return
             }
-            cleanTanggal.isNotEmpty() && !Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(cleanTanggal) -> {
-                _uiState.update { it.copy(errorMessage = "Format tanggal lahir harus YYYY-MM-DD.") }
-                return
+            cleanTanggal.isNotEmpty() -> {
+                val dateError = validateBirthDate(cleanTanggal)
+                if (dateError != null) {
+                    _uiState.update { it.copy(errorMessage = dateError) }
+                    return
+                }
             }
         }
 
@@ -160,5 +173,24 @@ class HewanFormViewModel(
                 }
             )
         }
+    }
+
+    private fun validateBirthDate(dateStr: String): String? {
+        if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(dateStr)) {
+            return "Format tanggal lahir harus YYYY-MM-DD."
+        }
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            isLenient = false
+        }
+        try {
+            sdf.parse(dateStr) ?: return "Tanggal lahir tidak valid."
+        } catch (_: Exception) {
+            return "Tanggal lahir tidak valid."
+        }
+        val todayStr = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        if (dateStr > todayStr) {
+            return "Tanggal lahir tidak boleh melebihi tanggal hari ini ($todayStr)."
+        }
+        return null
     }
 }

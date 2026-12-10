@@ -37,6 +37,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ucp2pam_0185.ui.components.formatRupiah
 import com.example.ucp2pam_0185.ui.viewmodel.HewanFormUiState
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -85,7 +87,30 @@ fun HewanFormScreen(
     }
 
     if (showDatePicker) {
-        val datePickerState = rememberDatePickerState()
+        val todayCal = remember { Calendar.getInstance() }
+        val currentYear = todayCal.get(Calendar.YEAR)
+        val todayEndUtcMillis = remember {
+            Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                set(
+                    todayCal.get(Calendar.YEAR),
+                    todayCal.get(Calendar.MONTH),
+                    todayCal.get(Calendar.DAY_OF_MONTH),
+                    23, 59, 59
+                )
+                set(Calendar.MILLISECOND, 999)
+            }.timeInMillis
+        }
+        val datePickerState = rememberDatePickerState(
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    return utcTimeMillis <= todayEndUtcMillis
+                }
+
+                override fun isSelectableYear(year: Int): Boolean {
+                    return year <= currentYear
+                }
+            }
+        )
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
