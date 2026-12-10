@@ -29,7 +29,11 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -57,6 +61,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.ucp2pam_0185.ui.components.formatRupiah
+import com.example.ucp2pam_0185.ui.components.livestockEmoji
+import com.example.ucp2pam_0185.ui.viewmodel.DAFTAR_JENIS_TERNAK
 import com.example.ucp2pam_0185.ui.viewmodel.HewanFormUiState
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -79,6 +85,7 @@ fun HewanFormScreen(
     modifier: Modifier = Modifier
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
+    var jenisDropdownExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.saveSuccess) {
         if (uiState.saveSuccess) {
@@ -237,17 +244,44 @@ fun HewanFormScreen(
 
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        // Jenis Hewan + Quick Presets
-                        OutlinedTextField(
-                            value = uiState.jenis,
-                            onValueChange = onJenisChange,
-                            label = { Text("Jenis Hewan *") },
-                            placeholder = { Text("Contoh: Sapi, Kambing, Domba") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                            shape = RoundedCornerShape(12.dp),
+                        // Jenis Hewan Ternak (Dropdown Terkunci + Quick Presets)
+                        ExposedDropdownMenuBox(
+                            expanded = jenisDropdownExpanded,
+                            onExpandedChange = { jenisDropdownExpanded = !jenisDropdownExpanded },
                             modifier = Modifier.fillMaxWidth()
-                        )
+                        ) {
+                            OutlinedTextField(
+                                value = uiState.jenis,
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("Jenis Hewan Ternak *") },
+                                placeholder = { Text("Pilih jenis hewan ternak") },
+                                trailingIcon = {
+                                    ExposedDropdownMenuDefaults.TrailingIcon(
+                                        expanded = jenisDropdownExpanded
+                                    )
+                                },
+                                singleLine = true,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                                    .fillMaxWidth()
+                            )
+                            ExposedDropdownMenu(
+                                expanded = jenisDropdownExpanded,
+                                onDismissRequest = { jenisDropdownExpanded = false }
+                            ) {
+                                DAFTAR_JENIS_TERNAK.forEach { opsi ->
+                                    DropdownMenuItem(
+                                        text = { Text("${livestockEmoji(opsi)}  $opsi") },
+                                        onClick = {
+                                            onJenisChange(opsi)
+                                            jenisDropdownExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
 
                         val jenisPresets = listOf("Sapi", "Kambing", "Domba", "Ayam", "Kerbau", "Bebek")
                         FlowRow(

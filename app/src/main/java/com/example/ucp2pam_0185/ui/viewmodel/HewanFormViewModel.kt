@@ -15,6 +15,21 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+val DAFTAR_JENIS_TERNAK = listOf(
+    "Sapi",
+    "Kambing",
+    "Domba",
+    "Kerbau",
+    "Ayam",
+    "Bebek",
+    "Itik",
+    "Kuda",
+    "Kelinci",
+    "Puyuh",
+    "Kalkun",
+    "Angsa"
+)
+
 data class HewanFormUiState(
     val isEditMode: Boolean = false,
     val hewanId: Int? = null,
@@ -86,8 +101,10 @@ class HewanFormViewModel(
     }
 
     fun onJenisChange(value: String) {
-        val lettersAndSpacesOnly = value.filter { it.isLetter() || it == ' ' }
-        _uiState.update { it.copy(jenis = lettersAndSpacesOnly, errorMessage = null) }
+        val matched = DAFTAR_JENIS_TERNAK.firstOrNull { it.equals(value.trim(), ignoreCase = true) }
+        if (matched != null) {
+            _uiState.update { it.copy(jenis = matched, errorMessage = null) }
+        }
     }
 
     fun onTanggalLahirChange(value: String) {
@@ -116,12 +133,12 @@ class HewanFormViewModel(
                 return
             }
             cleanJenis.isEmpty() -> {
-                _uiState.update { it.copy(errorMessage = "Jenis hewan wajib diisi.") }
+                _uiState.update { it.copy(errorMessage = "Jenis hewan ternak wajib dipilih.") }
                 return
             }
-            !Regex("^[a-zA-Z\\s]+$").matches(cleanJenis) -> {
+            DAFTAR_JENIS_TERNAK.none { it.equals(cleanJenis, ignoreCase = true) } -> {
                 _uiState.update {
-                    it.copy(errorMessage = "Jenis hewan hanya boleh berisi huruf dan spasi (tanpa angka atau simbol).")
+                    it.copy(errorMessage = "Jenis hewan harus dipilih dari daftar hewan ternak yang tersedia.")
                 }
                 return
             }
